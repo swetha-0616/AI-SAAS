@@ -1,65 +1,146 @@
-import Image from "next/image";
+"use client";
+
+import { useState, useEffect } from "react";
 
 export default function Home() {
+  const [prompt, setPrompt] = useState("");
+  const [result, setResult] = useState("");
+  const [displayedText, setDisplayedText] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [darkMode, setDarkMode] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  // Typing effect
+  useEffect(() => {
+    if (!result) return;
+
+    let i = 0;
+    setDisplayedText("");
+
+    const interval = setInterval(() => {
+      setDisplayedText((prev) => prev + result.charAt(i));
+      i++;
+      if (i >= result.length) clearInterval(interval);
+    }, 15);
+
+    return () => clearInterval(interval);
+  }, [result]);
+
+  const generateContent = async () => {
+    if (!prompt) return;
+
+    setLoading(true);
+    setResult("");
+
+    const res = await fetch("/api/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt }),
+    });
+
+    const data = await res.json();
+    setResult(data.result);
+    setLoading(false);
+  };
+
+  const copyToClipboard = () => {
+    navigator.clipboard.writeText(result);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <div
+      className="min-h-screen bg-cover bg-center relative transition-all duration-500"
+      style={{
+        backgroundImage:
+          "url('https://plus.unsplash.com/premium_photo-1722945626480-4b89af6987bf?q=80&w=1882&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D')",
+      }}
+    >
+      {/* Overlay */}
+      <div
+        className={`absolute inset-0 ${
+          darkMode ? "bg-black/70" : "bg-black/40"
+        }`}
+      ></div>
+
+      {/* Content Wrapper */}
+      <div className="relative z-10">
+        {/* Navbar */}
+        <nav
+          className={`flex justify-between items-center px-8 py-4 backdrop-blur-md ${
+            darkMode
+              ? "bg-gray-900/70 text-white"
+              : "bg-white/70 text-gray-800"
+          }`}
+        >
+          <h1 className="font-bold text-xl">🚀 AI SaaS</h1>
+
+          <button
+            onClick={() => setDarkMode(!darkMode)}
+            className="px-4 py-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            {darkMode ? "Light Mode" : "Dark Mode"}
+          </button>
+        </nav>
+
+        {/* Main Content */}
+        <div className="flex items-center justify-center p-6">
+          <div className="w-full max-w-2xl rounded-2xl p-[2px] bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 shadow-[0_0_40px_rgba(139,92,246,0.6)]">
+            
+            <div
+              className={`rounded-2xl p-8 space-y-6 transition-all duration-500 ${
+                darkMode
+                  ? "bg-gray-800/90 text-white backdrop-blur-xl"
+                  : "bg-white/95 text-gray-800 backdrop-blur-xl"
+              }`}
+            >
+              <h2 className="text-3xl font-bold text-center">
+                AI LinkedIn Post Generator
+              </h2>
+
+              <textarea
+                placeholder="Turn this into a LinkedIn post..."
+                className={`w-full h-32 p-4 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400 ${
+                  darkMode
+                    ? "bg-gray-700 border-gray-600 text-white"
+                    : "bg-white"
+                }`}
+                value={prompt}
+                onChange={(e) => setPrompt(e.target.value)}
+              />
+
+              <button
+                onClick={generateContent}
+                disabled={loading}
+                className="w-full bg-indigo-600 text-white py-3 rounded-lg font-semibold hover:bg-indigo-700 transition duration-200 disabled:opacity-50"
+              >
+                {loading ? "Generating..." : "Generate Post"}
+              </button>
+
+              {/* Result */}
+              {displayedText && (
+                <div className="relative mt-4 animate-fadeIn">
+                  <div
+                    className={`p-4 rounded-lg whitespace-pre-wrap max-h-80 overflow-y-auto ${
+                      darkMode ? "bg-gray-700" : "bg-gray-100"
+                    }`}
+                  >
+                    {displayedText}
+                  </div>
+
+                  <button
+                    onClick={copyToClipboard}
+                    className="absolute top-2 right-2 text-sm px-3 py-1 bg-indigo-600 text-white rounded hover:bg-indigo-700 transition"
+                  >
+                    {copied ? "Copied!" : "Copy"}
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }
